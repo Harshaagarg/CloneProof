@@ -3025,3 +3025,56 @@ test('CLI generates a valid JSON report with --format json', () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+test('CLI compares a current scan with a previous JSON report', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'cli-comparison-demo',
+      version: '1.0.0',
+      scripts: {
+        test: 'node --test'
+      }
+    },
+    readme: '# CLI Comparison Demo\n\nRun `npm test`.'
+  });
+
+  const previousPath = path.join(root, 'previous.json');
+  const currentPath = path.join(root, 'current.json');
+
+  try {
+    const cliPath = path.resolve('src/cli.js');
+
+    const first = spawnSync(
+      process.execPath,
+      [cliPath, root, previousPath, '--format', 'json'],
+      { encoding: 'utf8' }
+    );
+
+    assert.equal(first.status, 0, first.stderr);
+    assert.ok(fs.existsSync(previousPath));
+
+    const second = spawnSync(
+      process.execPath,
+      [
+        cliPath,
+        root,
+        currentPath,
+        '--format',
+        'json',
+        '--compare',
+        previousPath
+      ],
+      { encoding: 'utf8' }
+    );
+
+    assert.equal(second.status, 0, second.stderr);
+    assert.match(second.stdout, /--- Report Comparison ---/);
+    assert.match(second.stdout, /Resolved: 0/);
+    assert.match(second.stdout, /New issues: 0/);
+    assert.match(second.stdout, /Persistent: 1/);
+    assert.match(second.stdout, /Status changes: 0/);
+
+    assert.ok(fs.existsSync(currentPath));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

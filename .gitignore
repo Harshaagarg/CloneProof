@@ -1,3 +1,7 @@
-
 node_modules/
+
+# Generated CloneProof reports
 cloneproof-report.md
+cloneproof-report.json
+previous-report.json
+current-report.json

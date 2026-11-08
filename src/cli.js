@@ -7,6 +7,7 @@ import {
   formatJsonReport
 } from './analyze.js';
 import { runNpmScript } from './run-check.js';
+import { compareReports } from './compare-reports.js';
 
 const args = process.argv.slice(2);
 
@@ -14,6 +15,7 @@ function parseArguments(args) {
   const positionalArgs = [];
   let reportFormat = 'markdown';
   let runTests = false;
+  let comparePath = null;
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
@@ -26,7 +28,18 @@ function parseArguments(args) {
       runTests = true;
       continue;
     }
+    if (arg === '--compare') {
+  const value = args[++i];
 
+  if (!value || value.startsWith('--')) {
+    throw new Error(
+      'Missing report path after --compare. Provide a previous JSON report.'
+    );
+  }
+
+  comparePath = value;
+  continue;
+}
     if (arg === '--format') {
       const value = args[++i];
 
@@ -58,6 +71,7 @@ function parseArguments(args) {
   return {
     runTests,
     reportFormat,
+    comparePath,
     projectPath: positionalArgs[0] ?? './sample-project',
     reportPath:
       positionalArgs[1] ??
@@ -69,18 +83,20 @@ function parseArguments(args) {
 
 
 async function main() {
-  try {
-    const {
-      runTests,
-      reportFormat,
-      projectPath,
-      reportPath
-    } = args.includes('--help')
+try {
+const {
+  runTests,
+  reportFormat,
+  projectPath,
+  reportPath,
+  comparePath
+} = args.includes('--help')
       ? {
           runTests: false,
           reportFormat: 'markdown',
           projectPath: './sample-project',
-          reportPath: './cloneproof-report.md'
+          reportPath: './cloneproof-report.md',
+          comparePath: null
         }
       : parseArguments(args);
     if (args.includes('--help')) {
@@ -164,9 +180,43 @@ No project scripts are executed unless --run-tests is provided.
       reportFormat === 'json'
         ? formatJsonReport(result)
         : formatMarkdownReport(result);
-    const absoluteReportPath = path.resolve(reportPath);
+   const absoluteReportPath = path.resolve(reportPath);
 
-    fs.writeFileSync(absoluteReportPath, report, 'utf8');
+if (comparePath) {
+  const absoluteComparePath = path.resolve(comparePath);
+
+  if (absoluteComparePath === absoluteReportPath) {
+    throw new Error(
+      'The previous report and current report must use different paths.'
+    );
+  }
+
+  if (!fs.existsSync(absoluteComparePath)) {
+    throw new Error(
+      `Previous report does not exist: ${absoluteComparePath}`
+    );
+  }
+
+  const previousReport = JSON.parse(
+    fs.readFileSync(absoluteComparePath, 'utf8')
+  );
+
+  const currentReport = JSON.parse(formatJsonReport(result));
+
+  const comparison = compareReports(previousReport, currentReport);
+
+  console.log('\n--- Report Comparison ---');
+  console.log(`Resolved: ${comparison.resolved.length}`);
+  console.log(`New issues: ${comparison.newIssues.length}`);
+  console.log(`Persistent: ${comparison.persistent.length}`);
+  console.log(`Status changes: ${comparison.statusChanged.length}`);
+
+  for (const change of comparison.statusChanged) {
+    console.log(`${change.id}: ${change.from} -> ${change.to}`);
+  }
+}
+
+fs.writeFileSync(absoluteReportPath, report, 'utf8');
 
     console.log(`\nCloneProof report for: ${result.projectName}`);
     console.log(`Project: ${result.root}`);
