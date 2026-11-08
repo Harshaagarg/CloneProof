@@ -3078,3 +3078,45 @@ test('CLI compares a current scan with a previous JSON report', () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+test('CLI execution finding has a stable ID and structured evidence', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'execution-id-demo',
+      version: '1.0.0',
+      scripts: {
+        test: 'node --version'
+      }
+    },
+    readme: '# Execution ID Demo\n\nRun `npm test`.'
+  });
+
+  const reportPath = path.join(root, 'execution.json');
+
+  try {
+    const cliPath = path.resolve('src/cli.js');
+
+    const execution = spawnSync(
+      process.execPath,
+      [cliPath, root, reportPath, '--format', 'json', '--run-tests'],
+      { encoding: 'utf8', timeout: 15000 }
+    );
+
+    assert.equal(execution.status, 0, execution.stderr);
+    assert.ok(fs.existsSync(reportPath));
+
+    const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+
+    const finding = report.findings.find(
+      item => item.id === 'CP-EXEC-001'
+    );
+
+    assert.ok(finding);
+    assert.equal(finding.status, 'PASS');
+    assert.equal(finding.evidence.script, 'test');
+    assert.equal(finding.evidence.executed, true);
+    assert.equal(finding.evidence.success, true);
+    assert.equal(finding.recommendation, null);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

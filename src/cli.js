@@ -150,11 +150,21 @@ No project scripts are executed unless --run-tests is provided.
       if (execution.stderr) console.error(execution.stderr);
 
       result.checks.push({
-        status: execution.success ? 'PASS' : 'FAIL',
-        title: 'Test script executes successfully',
-        detail: execution.message,
-        explanation: execution.explanation
-      });
+  id: 'CP-EXEC-001',
+  status: execution.success ? 'PASS' : 'FAIL',
+  title: 'Test script executes successfully',
+  detail: execution.message,
+  explanation: execution.explanation,
+  evidence: {
+    script: 'test',
+    executed: true,
+    success: execution.success
+  },
+  recommendation: execution.success
+    ? null
+    : execution.explanation ||
+      'Review the test execution failure and rerun the command.'
+});
 
       result.summary.pass = result.checks.filter(
         (item) => item.status === 'PASS'
