@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.0.0",
+  "tool": "CloneProof",
+  "generatedAt": "2026-11-08T09:50:30.677Z",
+  "project": {
+    "name": "cloneproof-sample-project",
+    "root": "sample-project"
+  },
+  "summary": {
+    "pass": 16,
+    "warn": 0,
+    "fail": 0
+  },
+  "findings": [
+    {
+      "id": "CP-SETUP-003",
+      "status": "PASS",
+      "title": "package.json exists and is valid",
+      "detail": "The file was found and parsed successfully.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-SETUP-004",
+      "status": "PASS",
+      "title": "README.md exists",
+      "detail": "A non-empty README.md was found. This first version does not judge whether every sentence is correct.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-SCRIPT-001",
+      "status": "PASS",
+      "title": "Package scripts are defined",
+      "detail": "Found scripts: dev, test.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-SCRIPT-002",
+      "status": "PASS",
+      "title": "README npm commands match package.json",
+      "detail": "Checked documented script(s): npm run dev, npm run test.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-SCRIPT-003",
+      "status": "PASS",
+      "title": "Local script files exist",
+      "detail": "No missing local files were detected in simple Node.js script commands.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-NODE-002",
+      "status": "PASS",
+      "title": "Node.js version is documented",
+      "detail": "Found a version declaration: >=22.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-NODE-003",
+      "status": "PASS",
+      "title": "Exact Node.js version declarations are consistent",
+      "detail": "No conflicting exact Node.js versions were found in the available declarations.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-NODE-004",
+      "status": "PASS",
+      "title": "Node.js version declarations are compatible",
+      "detail": "No conflicts were found between exact Node.js versions and version ranges.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-NODE-001",
+      "status": "PASS",
+      "title": "Node.js version compatibility",
+      "detail": "Installed Node.js 24.22.0 satisfies the required range >=22 from package.json engines.node.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-LOCK-003",
+      "status": "PASS",
+      "title": "Package manager and lockfile are consistent",
+      "detail": "Found package-lock.json.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-LOCK-004",
+      "status": "PASS",
+      "title": "npm lockfile JSON validity",
+      "detail": "package-lock.json contains valid JSON. Dependency synchronization has not yet been verified.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-LOCK-006",
+      "status": "PASS",
+      "title": "npm lockfile dependency synchronization",
+      "detail": "Direct dependency declarations match between package.json and package-lock.json. Resolved dependency integrity and npm ci success have not been verified.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-LOCK-007",
+      "status": "PASS",
+      "title": "npm lockfile package entries",
+      "detail": "No expected direct registry dependency package entries are missing. Resolved versions, integrity hashes, and npm ci success have not been verified.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-DEPS-001",
+      "status": "PASS",
+      "title": "Declared dependencies are installed",
+      "detail": "No direct dependencies are declared in package.json.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-WIN-001",
+      "status": "PASS",
+      "title": "Scripts reviewed for common Windows shell issues",
+      "detail": "No common Unix-only command patterns were detected. This does not prove every script will work on Windows.",
+      "evidence": null,
+      "recommendation": null
+    },
+    {
+      "id": "CP-EXEC-001",
+      "status": "PASS",
+      "title": "Test script executes successfully",
+      "detail": "npm run test completed successfully.",
+      "explanation": "The test command completed successfully. This does not guarantee the entire project works.",
+      "evidence": {
+        "script": "test",
+        "executed": true,
+        "success": true
+      },
+      "recommendation": null
+    }
+  ]
+}

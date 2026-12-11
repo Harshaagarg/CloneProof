@@ -2,7 +2,7 @@
 
 ## Project: @sindresorhus/is
 
-- **Project folder:** `C:\Users\Asus\Downloads\CloneProof-Starter\cloneproof-bench-is`
+- **Project folder:** `cloneproof-bench-is` (local benchmark clone)
 - **Generated:** 2026-10-27T18:47:41.359Z
 
 ## Verification Summary

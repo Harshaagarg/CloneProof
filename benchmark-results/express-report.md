@@ -2,7 +2,7 @@
 
 ## Project: express
 
-- **Project folder:** `C:\Users\Asus\Downloads\CloneProof-Starter\cloneproof-bench-express`
+- **Project folder:** `cloneproof-bench-express` (local benchmark clone)
 - **Generated:** 2026-10-28T20:36:50.141Z
 
 ## Verification Summary
