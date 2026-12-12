@@ -18,7 +18,7 @@ It combines static configuration checks with an optional execution check for the
 - **Dependency checks:** Warns when declared dependencies cannot be found in `node_modules`.
 - **Test execution:** Can run the selected `npm test` script and report whether it succeeds or fails.
 - **Failure explanations:** Recognizes some common errors, including missing JavaScript modules and occupied ports.
-- **Markdown reports:** Saves a readable report containing check results and details.
+- **Markdown and JSON reports:** Saves diagnostic reports containing check results and details in Markdown or JSON format.
 
 ## Requirements
 
@@ -54,7 +54,7 @@ Make sure Node.js 22 or newer is installed.
 Install the project's dependencies:
 
 ```powershell
-npm.cmd install
+npm.cmd ci
 ```
 
 PowerShell users can use `npm.cmd` if the `npm` command is blocked by execution-policy restrictions.
@@ -79,9 +79,8 @@ node src/cli.js sample-project --run-tests
 Only use this option on projects you trust, because running an npm script can execute code.
 
 #### CLI options and usage
-#### CLI options and usage
 
-CloneProof accepts an optional project path, an optional Markdown report destination, and the `--run-tests` flag.
+CloneProof accepts an optional project path, an optional report destination, and the `--format` and `--run-tests` options.
 
 To display the built-in help message:
 
@@ -101,6 +100,12 @@ To save the report to a custom location:
 node src/cli.js sample-project my-report.md
 ```
 
+To generate a JSON report instead of the default Markdown report:
+
+```powershell
+node src/cli.js sample-project cloneproof-report.json --format json
+```
+
 To analyze a project and explicitly execute its npm test script:
 
 ```powershell
@@ -112,6 +117,7 @@ node src/cli.js sample-project my-report.md --run-tests
 | Option | Description |
 |---|---|
 | `--help` | Displays usage instructions and exits without analyzing a project. |
+| `--format` | Selects the report format: `markdown` (default) or `json`. |
 | `--run-tests` | Runs the target project's npm test script. Only use with trusted projects. |
 
 If no project path is supplied, CloneProof analyzes `./sample-project`. If no report path is supplied, it writes `./cloneproof-report.md`.
@@ -128,7 +134,7 @@ Run:
 node --test
 ```
 
-The test suite checks the analyzer and diagnostic behavior. Confirm that the tests pass before making changes.
+The test suite checks the analyzer and diagnostic behavior. Run the tests after making changes to verify that everything still works correctly.
 
 ### 5. Check another Node.js project
 
@@ -217,7 +223,7 @@ Detailed reports and benchmark notes are available in [`benchmark-results/`](ben
 - [x] Check Node.js version declarations and identify conflicts.
 - [x] Identify missing dependencies and referenced local files.
 - [x] Explain common project setup and execution failures.
-- [x] Generate Markdown diagnostic reports.
+- [x] Generate Markdown and JSON diagnostic reports.
 - [x] Provide optional npm test execution with `--run-tests`.
 - [x] Provide CLI help and argument validation.
 - [x] Add automated regression tests and Windows CI coverage.
