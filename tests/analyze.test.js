@@ -2922,6 +2922,38 @@ test('ignores hypothetical README npm commands', () => {
   }
 });
 
+
+test('detects missing scripts in runnable README examples', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'simple-example-demo',
+      version: '1.0.0',
+      scripts: {
+        test: 'node --test'
+      }
+    },
+    readme:
+      '# Simple Example Demo\n\n' +
+      'Run `npm test` to check the project.\n\n' +
+      'For example, you can run `npm run dev` to start development.'
+  });
+
+  try {
+    const result = analyzeProject(root);
+
+    const finding = result.checks.find(
+      item => item.title === 'README npm commands match package.json'
+    );
+
+    assert.ok(finding);
+    assert.equal(finding.status, 'FAIL');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+
+
 test('still detects a missing npm script in real README instructions', () => {
   const root = makeProject({
     packageJson: {
