@@ -4,7 +4,7 @@
 
 CloneProof is a beginner-friendly command-line tool that checks whether a JavaScript/Node.js project's setup instructions, package configuration, and selected test command are consistent.
 
-It combines static configuration checks with an optional execution check for the project's `npm test` script. It generates a Markdown report with **PASS**, **WARN**, and **FAIL** results to help developers understand what needs attention.
+It combines static configuration checks with an optional execution check for the project's `npm test` script. It generates Markdown and JSON reports with **PASS**, **WARN**, and **FAIL** results to help developers understand what needs attention.
 
 > **Important:** CloneProof is a diagnostic aid, not a guarantee that a project will work on every Windows machine.
 
