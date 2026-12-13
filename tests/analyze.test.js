@@ -581,6 +581,67 @@ test('warns when README has no recognized npm script commands', () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+test('detects missing npm scripts inside fenced README code blocks', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'fenced-readme-demo',
+      scripts: {
+        test: 'node --test'
+      }
+    },
+    readme:
+      '# Fenced README Demo\n\n' +
+      'Start the development server:\n\n' +
+      '```powershell\n' +
+      'npm run dev\n' +
+      '```\n'
+  });
+
+  try {
+    const result = analyzeProject(root);
+
+    const finding = result.checks.find(
+      item => item.title === 'README npm commands match package.json'
+    );
+
+    assert.ok(finding);
+    assert.equal(finding.status, 'FAIL');
+    assert.match(finding.detail, /dev/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+test('detects missing scripts in PowerShell multiline README commands', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'multiline-readme-demo',
+      scripts: {
+        test: 'node --test'
+      }
+    },
+    readme:
+      '# Multiline README Demo\n\n' +
+      'Start the development server:\n\n' +
+      '```powershell\n' +
+      'npm run `\n' +
+      '  dev\n' +
+      '```\n'
+  });
+
+  try {
+    const result = analyzeProject(root);
+
+    const finding = result.checks.find(
+      item => item.title === 'README npm commands match package.json'
+    );
+
+    assert.ok(finding);
+    assert.equal(finding.status, 'FAIL');
+    assert.match(finding.detail, /dev/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 test('warns about common Unix-only script syntax', () => {
   const root = makeProject({
     packageJson: {

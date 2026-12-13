@@ -102,7 +102,9 @@ function findDocumentedNpmScripts(readmeText) {
       !/\bif\b/i.test(normalized);
   });
 
-  const relevantText = instructionLines.join('\n');
+    const relevantText = instructionLines
+    .join('\n')
+    .replace(/`\s*\r?\n\s*/g, ' ');
 
   let match;
 
