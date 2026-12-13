@@ -131,10 +131,56 @@ export function runNpmScript(projectPath, scriptName = 'test', timeoutMs = 15000
       });
     }, timeoutMs);
 
-    child.stdout.setEncoding('utf8');
-    child.stderr.setEncoding('utf8');
-    child.stdout.on('data', (data) => { stdout += data; });
-    child.stderr.on('data', (data) => { stderr += data; });
+       const maxOutputBytes = 1024 * 1024;
+       let capturedOutputBytes = 0;
+function terminateChild() {
+  if (child.pid && process.platform === 'win32') {
+    const killer = spawn(
+      'taskkill',
+      ['/PID', String(child.pid), '/T', '/F'],
+      { windowsHide: true, stdio: 'ignore' }
+    );
+    killer.on('error', () => {});
+  } else {
+    child.kill();
+  }
+}
+
+function captureOutput(stream, destination) {
+  stream.setEncoding('utf8');
+
+  stream.on('data', (data) => {
+    if (finished) return;
+
+    const bytes = Buffer.byteLength(data, 'utf8');
+
+    if (capturedOutputBytes + bytes > maxOutputBytes) {
+      finished = true;
+      clearTimeout(timer);
+      terminateChild();
+
+      const message = 'The script exceeded the 1 MB output limit.';
+
+      resolve({
+        success: false,
+        message,
+        explanation: 'The test command produced excessive output and was stopped to protect system resources.',
+        stdout,
+        stderr
+      });
+
+      return;
+    }
+
+    capturedOutputBytes += bytes;
+    destination === 'stdout'
+      ? stdout += data
+      : stderr += data;
+  });
+}
+
+captureOutput(child.stdout, 'stdout');
+captureOutput(child.stderr, 'stderr');
 
     child.on('error', (error) => {
       if (finished) return;

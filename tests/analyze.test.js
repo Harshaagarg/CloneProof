@@ -1314,6 +1314,23 @@ test('reports when a test script exceeds its timeout', async () => {
   assert.match(result.explanation, /exceeded its time limit/i);
 });
 
+test('limits captured output from test scripts', async () => {
+  const projectPath = makeProject({
+    packageJson: {
+      name: 'output-limit-test-project',
+      version: '1.0.0',
+      scripts: {
+        test: 'node -e "process.stdout.write(\'x\'.repeat(2000000))"'
+      }
+    }
+  });
+
+  const result = await runNpmScript(projectPath, 'test', 5000);
+
+  assert.equal(result.success, false);
+  assert.match(result.message, /output limit/i);
+});
+
 test('Windows compatibility benchmark: known command patterns', async (t) => {
   const cases = [
     {
