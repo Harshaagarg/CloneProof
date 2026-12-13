@@ -126,6 +126,13 @@ CloneProof also reports errors for unknown `--` options and for more than two po
 
 **Safety:** By default, CloneProof performs static analysis only. Project scripts are not executed unless `--run-tests` is explicitly provided.
 
+When `--run-tests` is enabled, CloneProof applies these execution safeguards:
+
+- **15-second timeout:** Stops test execution if the time limit is exceeded.
+- **1 MB output limit:** Stops test execution if combined captured stdout and stderr exceed 1 MB.
+
+These limits help prevent excessive execution time and output consumption. They do not make untrusted project scripts safe to run.
+
 ### 4. Run CloneProof's automated tests
 
 Run:
