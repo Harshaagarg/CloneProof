@@ -2982,6 +2982,34 @@ test('still detects a missing npm script in real README instructions', () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+test('detects missing scripts documented with npm run-script', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'run-script-readme-demo',
+      version: '1.0.0',
+      scripts: {
+        test: 'node --test'
+      }
+    },
+    readme:
+      '# Run Script README Demo\n\n' +
+      'To start development, run `npm run-script dev`.'
+  });
+
+  try {
+    const result = analyzeProject(root);
+
+    const finding = result.checks.find(
+      item => item.title === 'README npm commands match package.json'
+    );
+
+    assert.ok(finding);
+    assert.equal(finding.status, 'FAIL');
+    assert.match(finding.detail, /dev/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 test('includes structured evidence for Windows script warnings', () => {
   const root = makeProject({
     packageJson: {

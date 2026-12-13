@@ -64,7 +64,7 @@ function hasNodeVersionDeclaration(root, pkg) {
 }
 function findDocumentedNpmScripts(readmeText) {
   const found = new Set();
-  const runScriptPattern = /\bnpm(?:\.cmd)?\s+run\s+([a-zA-Z0-9:_-]+)\b/g;
+  const runScriptPattern = /\bnpm(?:\.cmd)?\s+run(?:-script)?\s+([a-zA-Z0-9:_-]+)\b/g;
   const directScriptPattern = /\bnpm(?:\.cmd)?\s+(test|start|stop|restart)\b/g;
   // A generated Express application has its own package.json.
   // Commands in that application's setup example do not refer
