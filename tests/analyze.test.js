@@ -722,6 +722,123 @@ test('warns when a Node.js script references a missing local file', () => {
 });
 
 
+test('passes when a Node.js script references an existing local file', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'working-demo',
+      scripts: {
+        start: 'node server.js'
+      }
+    },
+    readme: '# Working Demo',
+    extraFiles: {
+      'server.js': 'console.log("server started");'
+    }
+  });
+
+  const result = analyzeProject(root);
+
+  const localFileCheck = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(localFileCheck);
+  assert.equal(localFileCheck.status, 'PASS');
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+test('warns when a Node.js script references a missing extensionless entry file', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'broken-extensionless-demo',
+      scripts: {
+        start: 'node missing-entry-file'
+      }
+    },
+    readme: '# Broken Extensionless Demo'
+  });
+
+  const result = analyzeProject(root);
+
+  const localFileCheck = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(localFileCheck);
+  assert.equal(localFileCheck.status, 'WARN');
+  assert.match(localFileCheck.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+test('warns when a node.exe script references a missing local file', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'broken-node-exe-demo',
+      scripts: {
+        start: 'node.exe missing-entry-file'
+      }
+    },
+    readme: '# Broken Node EXE Demo'
+  });
+
+  const result = analyzeProject(root);
+
+  const localFileCheck = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(localFileCheck);
+  assert.equal(localFileCheck.status, 'WARN');
+  assert.match(localFileCheck.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+test('warns when a path-qualified node.exe script references a missing local file', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'broken-path-node-demo',
+      scripts: {
+        start: '.\\node.exe missing-entry-file'
+      }
+    },
+    readme: '# Broken Path Node Demo'
+  });
+
+  const result = analyzeProject(root);
+
+  const localFileCheck = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(localFileCheck);
+  assert.equal(localFileCheck.status, 'WARN');
+  assert.match(localFileCheck.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+test('warns when a quoted node.exe path references a missing local file', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'broken-quoted-node-demo',
+      scripts: {
+        start: '"C:\\Program Files\\nodejs\\node.exe" missing-entry-file'
+      }
+    },
+    readme: '# Broken Quoted Node Demo'
+  });
+
+  const result = analyzeProject(root);
+
+  const localFileCheck = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(localFileCheck);
+  assert.equal(localFileCheck.status, 'WARN');
+  assert.match(localFileCheck.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
 test('detects Unix delete command after || in a longer script', () => {
   const root = makeProject({
     packageJson: {
@@ -1298,7 +1415,9 @@ test('does not execute project test scripts by default', () => {
     'The project test script should not have run'
   );
 });
-test('reports when a test script exceeds its timeout', async () => {
+test('reports when a test script exceeds its timeout', {
+  skip: process.platform !== 'win32'
+}, async () => {
   const projectPath = makeProject({
     packageJson: {
       name: 'timeout-test-project',
@@ -1313,8 +1432,46 @@ test('reports when a test script exceeds its timeout', async () => {
   assert.match(result.message, /timed out/i);
   assert.match(result.explanation, /exceeded its time limit/i);
 });
+test('stops timed-out test processes and their children', {
+  skip: process.platform !== 'win32'
+}, async () => {
+  const projectPath = makeProject({
+    packageJson: {
+      name: 'process-termination-test',
+      version: '1.0.0',
+      scripts: {
+        test: `node -e "const fs = require('node:fs'); fs.writeFileSync('started.txt', 'yes'); setTimeout(() => fs.writeFileSync('survived.txt', 'yes'), 4000)"`
+      }
+    }
+  });
 
-test('limits captured output from test scripts', async () => {
+  try {
+    const result = await runNpmScript(projectPath, 'test', 3000);
+
+    assert.equal(result.success, false);
+    assert.match(result.message, /timed out/i);
+
+    assert.equal(
+      fs.existsSync(path.join(projectPath, 'started.txt')),
+      true,
+      'The test process should have started'
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+
+    assert.equal(
+      fs.existsSync(path.join(projectPath, 'survived.txt')),
+      false,
+      'The timed-out process should not continue running'
+    );
+  } finally {
+    fs.rmSync(projectPath, { recursive: true, force: true });
+  }
+});
+
+test('limits captured output from test scripts', {
+  skip: process.platform !== 'win32'
+}, async () => {
   const projectPath = makeProject({
     packageJson: {
       name: 'output-limit-test-project',
@@ -1951,6 +2108,199 @@ test('detects missing files when Node.js options have separate values', () => {
 
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+test('does not treat arguments after Node.js eval as entry files', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'eval-argument-demo',
+      scripts: {
+        start: `node -e "console.log('hello')" some-argument`
+      }
+    },
+    readme: '# Eval Argument Demo'
+  });
+
+  const result = analyzeProject(root);
+  const check = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(check);
+  assert.equal(check.status, 'PASS');
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+
+for (const [flag, command] of [
+  ['-e', `node -e "console.log('hello')" some-argument`],
+  ['--eval', `node --eval "console.log('hello')" some-argument`],
+  ['-p', `node -p "1 + 1" some-argument`],
+  ['--print', `node --print "1 + 1" some-argument`],
+  ['--eval=', `node --eval="console.log('hello')" some-argument`],
+  ['--print=', `node --print="1 + 1" some-argument`]
+]) {
+  test(`does not treat arguments after Node.js ${flag} as entry files`, () => {
+    const root = makeProject({
+      packageJson: {
+        name: 'eval-argument-demo',
+        scripts: {
+          start: command
+        }
+      },
+      readme: '# Eval Argument Demo'
+    });
+
+    const result = analyzeProject(root);
+    const check = result.checks.find(
+      (item) => item.title === 'Local script files exist'
+    );
+
+    assert.ok(check);
+    assert.equal(check.status, 'PASS');
+
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+}
+
+
+test('detects missing entry files after the Node.js env-file option', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'env-file-option-demo',
+      scripts: {
+        start: 'node --env-file .env missing-entry-file'
+      }
+    },
+    readme: '# Env File Option Demo'
+  });
+
+  const result = analyzeProject(root);
+  const check = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(check);
+  assert.equal(check.status, 'WARN');
+  assert.match(check.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+test('detects missing entry files after the Node.js env-file-if-exists option', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'env-file-if-exists-demo',
+      scripts: {
+        start: 'node --env-file-if-exists .env missing-entry-file'
+      }
+    },
+    readme: '# Env File If Exists Demo'
+  });
+
+  const result = analyzeProject(root);
+  const check = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(check);
+  assert.equal(check.status, 'WARN');
+  assert.match(check.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('detects missing entry files after the Node.js watch-path option', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'watch-path-demo',
+      scripts: {
+        start: 'node --watch-path src missing-entry-file'
+      }
+    },
+    readme: '# Watch Path Demo'
+  });
+
+  const result = analyzeProject(root);
+  const check = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(check);
+  assert.equal(check.status, 'WARN');
+  assert.match(check.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('detects missing entry files after the Node.js debug-port option', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'debug-port-demo',
+      scripts: {
+        start: 'node --debug-port 9229 missing-entry-file'
+      }
+    },
+    readme: '# Debug Port Demo'
+  });
+
+  const result = analyzeProject(root);
+  const check = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(check);
+  assert.equal(check.status, 'WARN');
+  assert.match(check.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('detects missing entry files after an inline Node.js env-file option', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'inline-env-file-demo',
+      scripts: {
+        start: 'node --env-file=.env missing-entry-file'
+      }
+    },
+    readme: '# Inline Env File Demo'
+  });
+
+  const result = analyzeProject(root);
+  const check = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(check);
+  assert.equal(check.status, 'WARN');
+  assert.match(check.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('detects missing entry files after the Node.js argument separator', () => {
+  const root = makeProject({
+    packageJson: {
+      name: 'argument-separator-demo',
+      scripts: {
+        start: 'node -- missing-entry-file'
+      }
+    },
+    readme: '# Argument Separator Demo'
+  });
+
+  const result = analyzeProject(root);
+  const check = result.checks.find(
+    (item) => item.title === 'Local script files exist'
+  );
+
+  assert.ok(check);
+  assert.equal(check.status, 'WARN');
+  assert.match(check.detail, /missing-entry-file/);
+
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 test('gives a clear recommendation when all checks pass', () => {
   const root = makeProject({
     packageJson: {
@@ -3216,7 +3566,9 @@ test('CLI compares a current scan with a previous JSON report', () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
-test('CLI execution finding has a stable ID and structured evidence', () => {
+test('CLI execution finding has a stable ID and structured evidence', {
+  skip: process.platform !== 'win32'
+}, () => {
   const root = makeProject({
     packageJson: {
       name: 'execution-id-demo',

@@ -136,22 +136,36 @@ function findMissingNodeScriptFiles(root, scripts = {}) {
     '--input-type',
     '--inspect-port',
     '--title',
-    '--diagnostic-dir'
+    '--diagnostic-dir',
+    '--env-file',
+    '--env-file-if-exists',
+    '--watch-path',
+    '--debug-port'
   ]);
 
   for (const [scriptName, command] of Object.entries(scripts)) {
     if (typeof command !== 'string') continue;
 
     const tokens = command.match(/"[^"]*"|'[^']*'|[^\s]+/g) || [];
-    if (tokens.shift() !== 'node') continue;
+    const executable = tokens.shift()?.replace(/^["']|["']$/g, '').toLowerCase();
+    const executableName = executable?.split(/[\\/]/).pop();
+    if (!['node', 'node.exe'].includes(executableName)) continue;
 
     let fileName = null;
-
     while (tokens.length > 0) {
       const value = tokens.shift().replace(/^["']|["']$/g, '');
 
       if (value === '--') {
         fileName = tokens.shift()?.replace(/^["']|["']$/g, '') || null;
+        break;
+      }
+
+      if (
+        ['-e', '--eval', '-p', '--print'].includes(value) ||
+        value.startsWith('--eval=') ||
+        value.startsWith('--print=')
+      ) {
+        fileName = null;
         break;
       }
 
@@ -166,7 +180,13 @@ function findMissingNodeScriptFiles(root, scripts = {}) {
       break;
     }
 
-    if (!fileName || !/\.(?:c?js|mjs)$/i.test(fileName)) continue;
+    if (
+      !fileName ||
+      (path.extname(fileName) && !/\.(?:c?js|mjs)$/i.test(fileName))
+    ) {
+      continue;
+    }
+
     if (/^[a-z]+:/i.test(fileName)) continue;
 
     const filePath = path.resolve(root, fileName);

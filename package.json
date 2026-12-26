@@ -1,9 +1,9 @@
 {
-  "name": "cloneproof-starter",
-  "version": "0.1.0",
+  "name": "cloneproof",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A beginner-friendly starter for checking JavaScript project setup instructions.",
+  "description": "A Windows-focused diagnostic CLI for checking Node.js project setup consistency.",
   "scripts": {
     "start": "node src/cli.js ./sample-project ./cloneproof-report.md",
     "check:sample": "node src/cli.js ./sample-project ./cloneproof-report.md",
@@ -13,6 +13,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "semver": "^7.8.5"
+    "semver": "^7.8.6"
   }
 }

@@ -36,7 +36,7 @@ Downloads:
 
 ### 1. Open the project
 
-Extract the project ZIP file and open the `CloneProof-Starter` folder in Visual Studio Code.
+Extract the project ZIP file and open the `CloneProof` folder in Visual Studio Code.
 
 Open Terminal, then select New Terminal.
 
@@ -170,7 +170,7 @@ Likewise, a failed test command is evidence of an execution problem, but its roo
 ## Project Structure
 
 ```text
-CloneProof-Starter/
+CloneProof/
 ├── .github/
 │   └── workflows/
 ├── src/

@@ -113,14 +113,7 @@ export function runNpmScript(projectPath, scriptName = 'test', timeoutMs = 15000
       if (finished) return;
       finished = true;
 
-      if (child.pid && process.platform === 'win32') {
-        spawn('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
-          windowsHide: true,
-          stdio: 'ignore'
-        });
-      } else {
-        child.kill();
-      }
+      terminateChild();
 
       resolve({
         success: false,
